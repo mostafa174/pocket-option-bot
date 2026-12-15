@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a2d"><title>ربات تحلیل — نسخه ۲</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>ربات تحلیل نیمه‌خودکار</h1><p>نسخه ۲ · اعلان اندروید · تحلیل چندتایم‌فریمی</p></div><span class="pill">VERY HIGH</span></header>
+<main>
+<section class="notice"><b>محدودیت مهم:</b> این نسخه زیرساخت اعلان وب را آماده می‌کند؛ برای دریافت هشدار وقتی برنامه بسته است، باید روی HTTPS میزبانی شود، اعلان‌ها مجاز شوند و سرور Push و موتور دریافت داده زنده راه‌اندازی شوند. این پروژه هنوز به Pocket Option وصل نیست و سفارش واقعی ثبت نمی‌کند.</section>
+<section class="panel">
+<h2>۱) وضعیت اعلان گوشی</h2>
+<p id="notifState" class="muted">در حال بررسی مرورگر…</p>
+<div class="actions"><button id="enable">فعال‌سازی اعلان اندروید</button><button id="test" class="secondary">آزمایش اعلان</button></div>
+<p class="muted">در اندروید، نصب به‌صورت PWA و اجرای سایت از طریق HTTPS برای Push پس‌زمینه لازم است. بعضی مرورگرها/نسخه‌ها محدودیت دارند.</p>
+</section>
+<section class="panel">
+<h2>۲) اتصال به سرور اعلان</h2>
+<label>آدرس سرور HTTPS <input id="server" placeholder="https://your-domain.example"></label>
+<label>کلید عمومی VAPID <textarea id="vapid" rows="2" placeholder="کلید عمومی که سرور تولید می‌کند"></textarea></label>
+<div class="actions"><button id="subscribe">ثبت این گوشی برای دریافت Push</button></div>
+<p id="subState" class="muted">برای اعلان پس‌زمینه، سرور باید راه‌اندازی شود.</p>
+</section>
+<section class="panel">
+<h2>۳) آزمایش دستی هشدار</h2>
+<p class="muted">این بخش فقط برای آزمایش رابط اعلان است و سیگنال بازار تولید نمی‌کند.</p>
+<div class="actions"><button id="call">آزمایش هشدار CALL</button><button id="put" class="secondary">آزمایش هشدار PUT</button></div>
+</section>
+<section class="panel">
+<h2>۴) وضعیت اتصال داده بازار</h2>
+<div class="empty">غیرفعال — هنوز منبع داده زنده و مجاز انتخاب و متصل نشده است. تا آن زمان هیچ سیگنال واقعی صادر نمی‌شود.</div>
+</section>
+</main><footer>نسخه آزمایشی · بدون اجرای معامله · برای آزمون اعلان</footer>
+<script src="app.js"></script>
+</body></html>

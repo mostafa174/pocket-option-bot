@@ -1,0 +1,11 @@
+{
+  "name": "ربات تحلیل نیمه‌خودکار",
+  "short_name": "ربات تحلیل",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101a2d",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": []
+}

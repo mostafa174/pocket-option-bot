@@ -1,59 +1,32 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>ربات تحلیل بازار - نسخه ۳</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <main class="container">
-    <h1>ربات تحلیل بازار</h1>
-    <p>نسخه ۳ آزمایشی — دریافت و نمایش قیمت EURUSD</p>
-
-    <section class="panel">
-      <h2>وضعیت اتصال قیمت</h2>
-      <p id="marketState" role="status">در حال بررسی اتصال...</p>
-      <div class="price-grid">
-        <div><small>قیمت میانی (Mid)</small><strong id="mid">—</strong></div>
-        <div><small>خرید (Bid)</small><strong id="bid">—</strong></div>
-        <div><small>فروش (Ask)</small><strong id="ask">—</strong></div>
-        <div><small>فاصله قیمت (Spread)</small><strong id="spread">—</strong></div>
-      </div>
-      <p>نماد: <strong id="symbol">EURUSD</strong></p>
-      <p>منبع داده: <span id="source">—</span></p>
-      <p>زمان آخرین قیمت: <span id="quoteTime">—</span></p>
-      <p>سن داده: <span id="quoteAge">—</span></p>
-      <button id="refresh" type="button">به‌روزرسانی قیمت</button>
-    </section>
-
-    <section class="panel">
-      <h2>اعلان‌های اندروید</h2>
-      <p id="notifState">وضعیت اعلان بررسی می‌شود...</p>
-      <button id="enable" type="button">فعال‌کردن اعلان</button>
-      <button id="test" type="button">آزمایش اعلان</button>
-      <button id="call" type="button">اعلان آزمایشی CALL</button>
-      <button id="put" type="button">اعلان آزمایشی PUT</button>
-    </section>
-
-    <section class="panel">
-      <h2>اعلان Push از سرور</h2>
-      <label for="server">آدرس HTTPS سرور</label>
-      <input id="server" type="url" placeholder="https://your-server.example">
-      <label for="vapid">کلید عمومی VAPID</label>
-      <input id="vapid" type="text" placeholder="کلید عمومی VAPID">
-      <button id="subscribe" type="button">ثبت این گوشی برای Push</button>
-      <p id="subState">برای این بخش هنوز سرور Push راه‌اندازی نشده است.</p>
-    </section>
-
-    <section class="panel warning">
-      <h2>محدودیت‌های نسخه ۳</h2>
-      <p>این نسخه فقط قیمت دریافتی از منبع داده را نمایش می‌دهد. هنوز تحلیل چندتایم‌فریمی، تولید سیگنال معتبر، اتصال به Pocket Option یا اجرای معامله ندارد.</p>
-      <p>قیمت منبع ممکن است با قیمت پلتفرم معاملاتی متفاوت باشد. قبل از هر تصمیم، اختلاف قیمت و تأخیر داده را بررسی کن.</p>
-    </section>
-  </main>
-  <script src="./app.js"></script>
-</body>
-</html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>ربات تحلیل بازار - نسخه ۴</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
+</head><body><main class="container">
+<h1>ربات تحلیل بازار</h1><p>نسخه ۴ آزمایشی — قیمت زنده EURUSD با SignalR</p>
+<section class="panel"><h2>وضعیت اتصال قیمت زنده</h2>
+<p id="marketState">در حال اتصال...</p>
+<div class="price-grid">
+<div><small>Mid</small><strong id="mid">—</strong></div>
+<div><small>Bid</small><strong id="bid">—</strong></div>
+<div><small>Ask</small><strong id="ask">—</strong></div>
+<div><small>Spread</small><strong id="spread">—</strong></div></div>
+<p>نماد: <strong id="symbol">EURUSD</strong></p>
+<p>زمان آخرین تیک: <span id="quoteTime">—</span></p>
+<p>عمر آخرین تیک: <span id="quoteAge">—</span></p>
+<p>وضعیت SignalR: <span id="connectionState">در حال شروع</span></p>
+<button id="reconnect" type="button">اتصال مجدد</button></section>
+<section class="panel"><h2>اعلان‌های اندروید</h2><p id="notifState">در حال بررسی...</p>
+<button id="enable" type="button">فعال‌کردن اعلان</button><button id="test" type="button">آزمایش اعلان</button>
+<button id="call" type="button">اعلان آزمایشی CALL</button><button id="put" type="button">اعلان آزمایشی PUT</button></section>
+<section class="panel"><h2>اعلان Push از سرور</h2>
+<label for="server">آدرس HTTPS سرور</label><input id="server" type="url" placeholder="https://your-server.example">
+<label for="vapid">کلید عمومی VAPID</label><input id="vapid" type="text" placeholder="کلید عمومی VAPID">
+<button id="subscribe" type="button">ثبت این گوشی برای Push</button><p id="subState">سرور Push هنوز راه‌اندازی نشده است.</p></section>
+<section class="panel warning"><h2>محدودیت‌های نسخه ۴</h2>
+<p>این نسخه فقط جریان قیمت EURUSD را نمایش می‌دهد؛ تحلیل چندتایم‌فریمی، سیگنال معتبر، اتصال به Pocket Option یا معامله خودکار ندارد.</p>
+<p>قیمت منبع شخص ثالث/CFD است و ممکن است با قیمت Pocket Option متفاوت، با تأخیر یا موقتاً قطع باشد.</p></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script src="./app.js"></script></body></html>

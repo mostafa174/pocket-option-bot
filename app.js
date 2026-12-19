@@ -1,189 +1,152 @@
-const $ = (id) => document.getElementById(id);
+"use strict";
 
-let registration = null;
-let pollTimer = null;
-let lastSuccessfulFetch = 0;
+(() => {
+  const $ = id => document.getElementById(id);
+  let registration = null;
+  let timer = null;
 
-const API_URL = "https://biquote.io/api/EURUSD";
-const POLL_INTERVAL_MS = 5000;
-const MAX_ACCEPTABLE_AGE_SECONDS = 120;
+  const setText = (id, value) => {
+    const el = $(id);
+    if (el) el.textContent = value;
+  };
 
-function setText(id, value) {
-  const node = $(id);
-  if (node) node.textContent = value;
-}
+  async function fetchPrice() {
+    try {
+      const response = await fetch(
+        "https://biquote.io/api/EURUSD",
+        { cache: "no-store" }
+      );
 
-function formatPrice(value) {
-  const n = Number(value);
-  return Number.isFinite(n) ? n.toFixed(5) : "—";
-}
+      if (!response.ok) throw new Error("HTTP " + response.status);
 
-function formatAge(seconds) {
-  const n = Number(seconds);
-  return Number.isFinite(n) ? `${Math.max(0, Math.round(n))} ثانیه` : "نامشخص";
-}
+      const q = await response.json();
+      const bid = Number(q.bid);
+      const ask = Number(q.ask);
+      const mid = Number(q.mid);
 
-function formatTimestamp(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "زمان نامعتبر";
-  return date.toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "medium" });
-}
+      if (!Number.isFinite(bid) || !Number.isFinite(ask)) {
+        throw new Error("قیمت نامعتبر");
+      }
 
-function setMarketError(message) {
-  setText("marketState", `خطا در دریافت قیمت: ${message}`);
-}
+      setText("bid", bid.toFixed(5));
+      setText("ask", ask.toFixed(5));
+      setText("mid", Number.isFinite(mid)
+        ? mid.toFixed(5)
+        : ((bid + ask) / 2).toFixed(5));
+      setText("spread", (ask - bid).toFixed(5));
+      setText("symbol", "EURUSD");
+      setText("quoteTime", q.timestamp || "نامشخص");
+      setText("quoteAge", q.quoteAgeSeconds ?? "نامشخص");
 
-async function fetchQuote() {
-  const refreshButton = $("refresh");
-  if (refreshButton) refreshButton.disabled = true;
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "GET",
-      cache: "no-store",
-      headers: { "Accept": "application/json" }
-    });
-
-    if (!response.ok) {
-      throw new Error(`پاسخ سرور ${response.status}`);
+      setText("marketState",
+        q.stale === true
+          ? "قیمت قدیمی است؛ برای تحلیل استفاده نکن."
+          : "قیمت دریافت شد؛ تازگی داده را بررسی کن."
+      );
+    } catch (e) {
+      setText("marketState", "خطا در دریافت قیمت: " + e.message);
     }
-
-    const quote = await response.json();
-
-    if (!quote || quote.symbol !== "EURUSD" ||
-        !Number.isFinite(Number(quote.bid)) ||
-        !Number.isFinite(Number(quote.ask)) ||
-        !Number.isFinite(Number(quote.mid))) {
-      throw new Error("ساختار اطلاعات دریافتی معتبر نیست");
-    }
-
-    const age = Number(quote.quoteAgeSeconds);
-    const stale = quote.stale === true ||
-      quote.marketState === "closed" ||
-      (Number.isFinite(age) && age > MAX_ACCEPTABLE_AGE_SECONDS);
-
-    setText("symbol", quote.symbol);
-    setText("mid", formatPrice(quote.mid));
-    setText("bid", formatPrice(quote.bid));
-    setText("ask", formatPrice(quote.ask));
-    setText("spread", formatPrice(quote.spread));
-    setText("source", quote.source || "نامشخص");
-    setText("quoteTime", quote.timestamp ? formatTimestamp(quote.timestamp) : "نامشخص");
-    setText("quoteAge", formatAge(age));
-
-    if (stale) {
-      setText("marketState", "قیمت دریافت شد، اما داده قدیمی یا بازار بسته است؛ برای سیگنال‌گیری مناسب نیست.");
-    } else {
-      setText("marketState", "اتصال برقرار است؛ آخرین قیمت دریافت شد. این فقط نمایش قیمت است.");
-    }
-
-    lastSuccessfulFetch = Date.now();
-  } catch (error) {
-    setMarketError(error && error.message ? error.message : "خطای ناشناخته");
-    if (lastSuccessfulFetch && Date.now() - lastSuccessfulFetch > 30000) {
-      setText("quoteAge", "بیش از ۳۰ ثانیه از آخرین دریافت موفق گذشته است");
-    }
-  } finally {
-    if (refreshButton) refreshButton.disabled = false;
   }
-}
 
-function startPolling() {
-  if (pollTimer) clearInterval(pollTimer);
-  fetchQuote();
-  pollTimer = setInterval(fetchQuote, POLL_INTERVAL_MS);
-}
+  async function prepareNotifications() {
+    if (!("serviceWorker" in navigator)) {
+      setText("notifState", "اعلان پشتیبانی نمی‌شود.");
+      return;
+    }
 
-async function init() {
-  if ("serviceWorker" in navigator) {
     try {
       registration = await navigator.serviceWorker.register("./sw.js");
-      setText("notifState", `Service Worker ثبت شد. مجوز اعلان: ${Notification.permission}`);
-    } catch (error) {
-      setText("notifState", `ثبت Service Worker ناموفق: ${error.message}`);
+      setText("notifState",
+        "سرویس اعلان آماده است. مجوز: " +
+        (window.Notification ? Notification.permission : "نامشخص")
+      );
+    } catch (e) {
+      setText("notifState", "خطای اعلان: " + e.message);
     }
+  }
+
+  async function enableNotifications() {
+    if (!("Notification" in window)) {
+      setText("notifState", "اعلان پشتیبانی نمی‌شود.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+    setText("notifState", "وضعیت مجوز: " + permission);
+
+    if (permission === "granted") {
+      if (!registration) {
+        registration = await navigator.serviceWorker.ready;
+      }
+      await registration.showNotification("ربات تحلیل بازار", {
+        body: "اعلان‌ها فعال شدند."
+      });
+    }
+  }
+
+  async function testNotification(title, body) {
+    if (!("Notification" in window) ||
+        Notification.permission !== "granted") {
+      setText("notifState", "ابتدا اعلان‌ها را فعال کن.");
+      return;
+    }
+
+    try {
+      if (!registration) {
+        registration = await navigator.serviceWorker.ready;
+      }
+
+      await registration.showNotification(title, { body });
+      setText("notifState", "اعلان آزمایشی ارسال شد.");
+    } catch (e) {
+      setText("notifState", "خطا: " + e.message);
+    }
+  }
+
+  function bind(id, callback) {
+    const el = $(id);
+    if (el) el.addEventListener("click", callback);
+  }
+
+  bind("reconnect", () => {
+    setText("connectionState",
+      "اتصال SignalR هنوز راه‌اندازی نشده است.");
+    fetchPrice();
+  });
+
+  bind("enable", enableNotifications);
+
+  bind("test", () =>
+    testNotification("آزمایش ربات", "اعلان آزمایشی اندروید")
+  );
+
+  bind("call", () =>
+    testNotification("CALL آزمایشی", "این سیگنال واقعی نیست.")
+  );
+
+  bind("put", () =>
+    testNotification("PUT آزمایشی", "این سیگنال واقعی نیست.")
+  );
+
+  bind("subscribe", () =>
+    setText("subState",
+      "برای Push واقعی ابتدا سرور و کلید VAPID لازم است.")
+  );
+
+  async function init() {
+    setText("connectionState",
+      "SignalR هنوز پیکربندی نشده است.");
+
+    await prepareNotifications();
+    fetchPrice();
+
+    if (timer) clearInterval(timer);
+    timer = setInterval(fetchPrice, 5000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    setText("notifState", "این مرورگر از Service Worker پشتیبانی نمی‌کند.");
+    init();
   }
-  startPolling();
-}
-
-$("refresh").addEventListener("click", fetchQuote);
-
-$("enable").addEventListener("click", async () => {
-  if (!("Notification" in window)) {
-    alert("اعلان در این مرورگر پشتیبانی نمی‌شود");
-    return;
-  }
-  const permission = await Notification.requestPermission();
-  setText("notifState", `وضعیت مجوز اعلان: ${permission}`);
-  if (permission === "granted" && registration) {
-    await registration.showNotification("اعلان فعال شد", {
-      body: "اعلان آزمایشی ربات آماده است."
-    });
-  }
-});
-
-async function localNotice(title, body) {
-  if (!("Notification" in window) || Notification.permission !== "granted") {
-    alert("ابتدا مجوز اعلان را فعال کنید.");
-    return;
-  }
-  if (!registration) registration = await navigator.serviceWorker.ready;
-  await registration.showNotification(title, { body, tag: "local-test" });
-}
-
-$("test").addEventListener("click", () =>
-  localNotice("آزمایش ربات", "اعلان آزمایشی اندروید درخواست شد.")
-);
-$("call").addEventListener("click", () =>
-  localNotice("سیگنال آزمایشی CALL", "این فقط اعلان آزمایشی است؛ سیگنال بازار نیست.")
-);
-$("put").addEventListener("click", () =>
-  localNotice("سیگنال آزمایشی PUT", "این فقط اعلان آزمایشی است؛ سیگنال بازار نیست.")
-);
-
-function b64ToBytes(value) {
-  const padding = "=".repeat((4 - value.length % 4) % 4);
-  const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from([...raw].map((char) => char.charCodeAt(0)));
-}
-
-$("subscribe").addEventListener("click", async () => {
-  const server = $("server").value.trim().replace(/\/$/, "");
-  const vapidKey = $("vapid").value.trim();
-
-  if (!server.startsWith("https://") || !vapidKey) {
-    setText("subState", "آدرس HTTPS و کلید عمومی VAPID سرور را وارد کنید.");
-    return;
-  }
-  if (!("PushManager" in window)) {
-    setText("subState", "Push API در این مرورگر پشتیبانی نمی‌شود.");
-    return;
-  }
-
-  try {
-    if (!registration) registration = await navigator.serviceWorker.ready;
-    const permission = Notification.permission === "granted"
-      ? "granted"
-      : await Notification.requestPermission();
-    if (permission !== "granted") throw new Error("مجوز اعلان داده نشد");
-
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: b64ToBytes(vapidKey)
-    });
-
-    const response = await fetch(`${server}/api/subscribe`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(subscription)
-    });
-    if (!response.ok) throw new Error(`پاسخ سرور ${response.status}`);
-    setText("subState", "این گوشی برای دریافت Push ثبت شد.");
-  } catch (error) {
-    setText("subState", `ثبت ناموفق: ${error.message}`);
-  }
-});
-
-init();
+})();

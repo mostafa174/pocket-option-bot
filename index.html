@@ -1,36 +1,59 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101a2d"><title>ربات تحلیل — نسخه ۲</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>ربات تحلیل بازار - نسخه ۳</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header><div><h1>ربات تحلیل نیمه‌خودکار</h1><p>نسخه ۲ · اعلان اندروید · تحلیل چندتایم‌فریمی</p></div><span class="pill">VERY HIGH</span></header>
-<main>
-<section class="notice"><b>محدودیت مهم:</b> این نسخه زیرساخت اعلان وب را آماده می‌کند؛ برای دریافت هشدار وقتی برنامه بسته است، باید روی HTTPS میزبانی شود، اعلان‌ها مجاز شوند و سرور Push و موتور دریافت داده زنده راه‌اندازی شوند. این پروژه هنوز به Pocket Option وصل نیست و سفارش واقعی ثبت نمی‌کند.</section>
-<section class="panel">
-<h2>۱) وضعیت اعلان گوشی</h2>
-<p id="notifState" class="muted">در حال بررسی مرورگر…</p>
-<div class="actions"><button id="enable">فعال‌سازی اعلان اندروید</button><button id="test" class="secondary">آزمایش اعلان</button></div>
-<p class="muted">در اندروید، نصب به‌صورت PWA و اجرای سایت از طریق HTTPS برای Push پس‌زمینه لازم است. بعضی مرورگرها/نسخه‌ها محدودیت دارند.</p>
-</section>
-<section class="panel">
-<h2>۲) اتصال به سرور اعلان</h2>
-<label>آدرس سرور HTTPS <input id="server" placeholder="https://your-domain.example"></label>
-<label>کلید عمومی VAPID <textarea id="vapid" rows="2" placeholder="کلید عمومی که سرور تولید می‌کند"></textarea></label>
-<div class="actions"><button id="subscribe">ثبت این گوشی برای دریافت Push</button></div>
-<p id="subState" class="muted">برای اعلان پس‌زمینه، سرور باید راه‌اندازی شود.</p>
-</section>
-<section class="panel">
-<h2>۳) آزمایش دستی هشدار</h2>
-<p class="muted">این بخش فقط برای آزمایش رابط اعلان است و سیگنال بازار تولید نمی‌کند.</p>
-<div class="actions"><button id="call">آزمایش هشدار CALL</button><button id="put" class="secondary">آزمایش هشدار PUT</button></div>
-</section>
-<section class="panel">
-<h2>۴) وضعیت اتصال داده بازار</h2>
-<div class="empty">غیرفعال — هنوز منبع داده زنده و مجاز انتخاب و متصل نشده است. تا آن زمان هیچ سیگنال واقعی صادر نمی‌شود.</div>
-</section>
-</main><footer>نسخه آزمایشی · بدون اجرای معامله · برای آزمون اعلان</footer>
-<script src="app.js"></script>
-</body></html>
+  <main class="container">
+    <h1>ربات تحلیل بازار</h1>
+    <p>نسخه ۳ آزمایشی — دریافت و نمایش قیمت EURUSD</p>
+
+    <section class="panel">
+      <h2>وضعیت اتصال قیمت</h2>
+      <p id="marketState" role="status">در حال بررسی اتصال...</p>
+      <div class="price-grid">
+        <div><small>قیمت میانی (Mid)</small><strong id="mid">—</strong></div>
+        <div><small>خرید (Bid)</small><strong id="bid">—</strong></div>
+        <div><small>فروش (Ask)</small><strong id="ask">—</strong></div>
+        <div><small>فاصله قیمت (Spread)</small><strong id="spread">—</strong></div>
+      </div>
+      <p>نماد: <strong id="symbol">EURUSD</strong></p>
+      <p>منبع داده: <span id="source">—</span></p>
+      <p>زمان آخرین قیمت: <span id="quoteTime">—</span></p>
+      <p>سن داده: <span id="quoteAge">—</span></p>
+      <button id="refresh" type="button">به‌روزرسانی قیمت</button>
+    </section>
+
+    <section class="panel">
+      <h2>اعلان‌های اندروید</h2>
+      <p id="notifState">وضعیت اعلان بررسی می‌شود...</p>
+      <button id="enable" type="button">فعال‌کردن اعلان</button>
+      <button id="test" type="button">آزمایش اعلان</button>
+      <button id="call" type="button">اعلان آزمایشی CALL</button>
+      <button id="put" type="button">اعلان آزمایشی PUT</button>
+    </section>
+
+    <section class="panel">
+      <h2>اعلان Push از سرور</h2>
+      <label for="server">آدرس HTTPS سرور</label>
+      <input id="server" type="url" placeholder="https://your-server.example">
+      <label for="vapid">کلید عمومی VAPID</label>
+      <input id="vapid" type="text" placeholder="کلید عمومی VAPID">
+      <button id="subscribe" type="button">ثبت این گوشی برای Push</button>
+      <p id="subState">برای این بخش هنوز سرور Push راه‌اندازی نشده است.</p>
+    </section>
+
+    <section class="panel warning">
+      <h2>محدودیت‌های نسخه ۳</h2>
+      <p>این نسخه فقط قیمت دریافتی از منبع داده را نمایش می‌دهد. هنوز تحلیل چندتایم‌فریمی، تولید سیگنال معتبر، اتصال به Pocket Option یا اجرای معامله ندارد.</p>
+      <p>قیمت منبع ممکن است با قیمت پلتفرم معاملاتی متفاوت باشد. قبل از هر تصمیم، اختلاف قیمت و تأخیر داده را بررسی کن.</p>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
